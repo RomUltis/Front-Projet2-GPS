@@ -81,6 +81,8 @@ document.getElementById("loginForm").addEventListener("submit", function (event)
             localStorage.setItem("token", data.token);
             localStorage.setItem("role", data.role); 
             localStorage.setItem("userId", data.userId); 
+            localStorage.setItem("username", username);
+
             window.location.href = "dashboard.html";
         } else {
             document.getElementById("error-message").textContent = data.message;
