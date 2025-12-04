@@ -5,9 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Projet GPS - Dashboard</title>
     <link rel="stylesheet" href="dashboard.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    >
 </head>
 <body>
     <header class="topbar">
@@ -27,7 +34,7 @@
             <h2>Carte des positions</h2>
             <div id="map"></div>
             <p class="map-hint">
-                La carte affichera les positions GPS reçues (integration Google Maps / Leaflet à faire).
+                La carte affiche les positions GPS reçues.
             </p>
         </section>
 
@@ -128,9 +135,16 @@
     </main>
 
     <footer class="footer">
-        <span>Projet BTS CIEL - Communication série RS232 &amp; GPS</span>
+        <span>Projet GPS - Communication série RS232 by RomUltis</span>
     </footer>
 
     <script src="dashboard.js"></script>
+
+     <!-- Leaflet -->
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin="">
+    </script>
 </body>
 </html>

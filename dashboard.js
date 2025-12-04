@@ -1,7 +1,6 @@
-const API_URL = "http://82.224.194.195:33003"; // proxy API
+const API_URL = "http://82.224.194.195:33003";
 
 document.addEventListener("DOMContentLoaded", () => {
-    // 1) Auth : vérifier le token
     const token = localStorage.getItem("token");
     const username = localStorage.getItem("username");
 
@@ -10,10 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    // Afficher user
     document.getElementById("userInfo").textContent = `Connecté en tant que ${username}`;
-
-    // Logout
     document.getElementById("logoutBtn").addEventListener("click", () => {
         localStorage.removeItem("token");
         localStorage.removeItem("username");
@@ -21,26 +17,17 @@ document.addEventListener("DOMContentLoaded", () => {
         window.location.href = "index.html";
     });
 
-    // Tabs
     setupTabs();
 
-    // Boutons de refresh
     document.getElementById("refreshTramesBtn").addEventListener("click", loadTrames);
     document.getElementById("refreshBoatsBtn").addEventListener("click", loadBoats);
-
-    // Formulaires
     document.getElementById("addTrameForm").addEventListener("submit", handleAddTrame);
     document.getElementById("addBoatForm").addEventListener("submit", handleAddBoat);
-
-    // Chargement initial
-    loadTrames();
     loadBoats();
-
-    // Init carte (placeholder si pas encore Google Maps)
-    initMapPlaceholder();
+    initMap();
 });
 
-/* ---------- Tabs ---------- */
+/*Tabs*/
 
 function setupTabs() {
     const tabs = document.querySelectorAll(".tab");
@@ -59,7 +46,7 @@ function setupTabs() {
     });
 }
 
-/* ---------- Trames GPS ---------- */
+/*Trames GPS*/
 
 async function loadTrames() {
     const tbody = document.getElementById("tramesTableBody");
@@ -77,7 +64,7 @@ async function loadTrames() {
             throw new Error("Erreur HTTP");
         }
 
-        const data = await res.json(); // à adapter au format réel
+        const data = await res.json();
         if (!Array.isArray(data)) {
             tbody.innerHTML = `<tr><td colspan="7">Format de données inattendu.</td></tr>`;
             return;
@@ -105,7 +92,6 @@ async function loadTrames() {
             tbody.appendChild(tr);
         });
 
-        // Listener delete
         tbody.querySelectorAll("button[data-action='delete']").forEach(btn => {
             btn.addEventListener("click", () => deleteTrame(btn.dataset.id));
         });
@@ -189,7 +175,7 @@ async function deleteTrame(id) {
     }
 }
 
-/* ---------- Bateaux ---------- */
+/*Bateaux*/
 
 async function loadBoats() {
     const tbody = document.getElementById("boatsTableBody");
@@ -301,29 +287,66 @@ async function deleteBoat(id) {
     }
 }
 
-/* ---------- Carte (placeholder) ---------- */
+/* Carte Leaflet*/
 
-let map;        // pour Google Maps plus tard
+let map;        // instance Leaflet
 let markers = [];
 
-function initMapPlaceholder() {
-    // Si tu intègres Google Maps plus tard, tu remplaceras ça par initMap()
+// Initialisation de la carte
+function initMap() {
     const mapDiv = document.getElementById("map");
-    mapDiv.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:center;height:100%;color:#6b7280;font-size:0.9rem;text-align:center;padding:0 1rem;">
-            Carte non initialisée. Intégration Google Maps / Leaflet à faire.<br>
-            Les points GPS reçus seront affichés ici.
-        </div>
-    `;
+    map = L.map(mapDiv).setView([46.8, 2.0], 5);
+
+    // Tuiles OpenStreetMap
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    loadTrames();
 }
 
-// Quand tu auras Google Maps, tu feras un vrai update
 function updateMapMarkers(trames) {
-    // placeholder pour le moment
-    // Ici, tu prendras les lat/long et tu placeras des marqueurs sur la map.
+    if (!map) return;
+
+    markers.forEach(m => map.removeLayer(m));
+    markers = [];
+
+    const boundsPoints = [];
+
+    trames.forEach(trame => {
+        const lat = parseFloat(trame.latitude);
+        const lng = parseFloat(trame.longitude);
+
+        if (isNaN(lat) || isNaN(lng)) {
+            return;
+        }
+
+        const pos = [lat, lng];
+        const boatName = trame.boat_name || "Bateau";
+
+        const marker = L.marker(pos).addTo(map);
+        marker.bindPopup(`
+            <div style="font-size:0.85rem;">
+                <strong>${boatName}</strong><br>
+                ID trame : ${trame.id}<br>
+                Lat : ${lat.toFixed(5)}<br>
+                Lng : ${lng.toFixed(5)}<br>
+                ${trame.timestamp || trame.created_at || ""}
+            </div>
+        `);
+
+        markers.push(marker);
+        boundsPoints.push(pos);
+    });
+
+    if (boundsPoints.length > 0) {
+        const bounds = L.latLngBounds(boundsPoints);
+        map.fitBounds(bounds, { padding: [30, 30] });
+    }
 }
 
-/* ---------- Utils ---------- */
+/*Utils*/
 
 function formatDateTime(dateString) {
     if (!dateString) return "-";
